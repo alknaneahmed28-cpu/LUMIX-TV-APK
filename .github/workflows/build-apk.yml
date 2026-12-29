@@ -1,1 +1,41 @@
 
+name: Build LUMIX TV APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -q "LUMIX_TV_Java (1).zip" -d source
+
+      - name: Build APK
+        run: gradle -p source/LUMIX_TV_Java assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LUMIX-TV-APK
+          path: source/LUMIX_TV_Java/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
